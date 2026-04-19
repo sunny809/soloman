@@ -166,4 +166,4 @@ const result = await Request.send(config);
 
 ## 许可证
 
-MIT License
+MIT License# soloman
