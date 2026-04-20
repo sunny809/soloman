@@ -1,8 +1,16 @@
 # Soloman - 本地API调试工具
 
-## 项目概述
+## For AI Contributors
+This project is developed with heavy AI collaboration.
 
-Soloman 是一个基于浏览器的本地API调试工具，类似于Postman或Insomnia。用户可以通过简单的Web界面发送HTTP请求、查看响应，并管理请求历史记录。该工具完全在客户端运行，无需安装任何软件。
+Before generating code or suggestion, AI assistants (Github Copilot/ChatGPT/etc.) should read:
+
+- ai-context/ai-onboarding.md
+- ai-context/project-vision.md
+- ai-context/technical-boundaries.md
+
+## 项目概述
+Soloman 是一个基于浏览器的本地API调试工具，类似于Postman或Insomnia。用户可以通过简单的Web界面发送HTTP请求、查看响应，并管理请求历史记录。该工具完全在客户端运行，无需安装任何软件。本工具适合于企业或者机构的受限环境中，快速提供API调试能力。
 
 ## 主要功能
 
