@@ -294,8 +294,11 @@
                             <input type="text" id="url" class="form-control" placeholder="https://api.example.com/endpoint" value="https://httpbin.org/get">
                         </div>
                         <div class="col-md-2">
-                            <button id="sendBtn" class="btn btn-primary w-100">
+                            <button id="sendBtn" class="btn btn-primary w-100 mb-2">
                                 <i class="bi bi-send me-2"></i>发送请求
+                            </button>
+                            <button id="curlBtn" class="btn btn-secondary w-100">
+                                <i class="bi bi-code-slash me-2"></i>生成Curl
                             </button>
                         </div>
                     </div>
@@ -393,6 +396,29 @@
                             <p>暂无历史记录</p>
                         </li>
                     </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Curl Command Modal -->
+    <div class="modal fade" id="curlModal" tabindex="-1" aria-labelledby="curlModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="curlModalLabel">
+                        <i class="bi bi-code-slash me-2"></i>生成的Curl命令
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <pre id="curlCommand" class="bg-light p-3 rounded border" style="font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace; font-size: 0.875rem; white-space: pre-wrap; word-break: break-all;"></pre>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary" id="copyCurlBtn">
+                        <i class="bi bi-clipboard me-2"></i>复制命令
+                    </button>
                 </div>
             </div>
         </div>
@@ -747,6 +773,8 @@
             init: () => {
                 // 绑定事件
                 document.getElementById('sendBtn').addEventListener('click', App.handleSend);
+                document.getElementById('curlBtn').addEventListener('click', App.handleCurl);
+                document.getElementById('copyCurlBtn').addEventListener('click', App.handleCopyCurl);
                 document.getElementById('addParamBtn').addEventListener('click', UI.addParamRow);
                 
                 // 绑定动态删除事件
@@ -778,6 +806,61 @@
                 } finally {
                     UI.setSendButtonState(true);
                 }
+            },
+
+            handleCurl: () => {
+                const config = UI.getFormData();
+                if (!config) return;
+
+                const curlCommand = App.generateCurlCommand(config);
+                document.getElementById('curlCommand').textContent = curlCommand;
+                
+                const modal = new bootstrap.Modal(document.getElementById('curlModal'));
+                modal.show();
+            },
+
+            handleCopyCurl: () => {
+                const curlCommand = document.getElementById('curlCommand').textContent;
+                navigator.clipboard.writeText(curlCommand).then(() => {
+                    const btn = document.getElementById('copyCurlBtn');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="bi bi-check me-2"></i>已复制';
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('btn-success');
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.remove('btn-success');
+                        btn.classList.add('btn-primary');
+                    }, 2000);
+                }).catch(err => {
+                    console.error('复制失败:', err);
+                    alert('复制失败，请手动复制');
+                });
+            },
+
+            generateCurlCommand: (config) => {
+                let command = `curl -X ${config.method} "${config.url}"`;
+
+                // 添加headers
+                if (config.headers && Object.keys(config.headers).length > 0) {
+                    Object.entries(config.headers).forEach(([key, value]) => {
+                        command += ` \\\n  -H "${key}: ${value}"`;
+                    });
+                }
+
+                // 添加body
+                if (config.body && ['POST', 'PUT', 'PATCH'].includes(config.method)) {
+                    const bodyType = document.getElementById('bodyType').value;
+                    if (bodyType === 'json') {
+                        command += ` \\\n  -d '${config.body}'`;
+                    } else if (bodyType === 'form') {
+                        command += ` \\\n  -d "${config.body}"`;
+                    } else {
+                        command += ` \\\n  -d "${config.body}"`;
+                    }
+                }
+
+                return command;
             }
         };
 
